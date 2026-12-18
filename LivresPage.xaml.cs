@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace examen_3;
 
+/// <summary>
+/// Page de gestion des livres (ajout, affichage, modification, suppression et sélection).
+/// </summary>
 public partial class LivresPage : ContentPage
 {
     public LivresPage()
@@ -10,7 +13,7 @@ public partial class LivresPage : ContentPage
         InitializeComponent();
     }
 
-    // Ajouter un livre
+    // Ajouter un livre et ses relations (catégories + fiche détaillée)
     private async void btnAjouter_Clicked(object sender, EventArgs e)
     {
         try
@@ -38,7 +41,7 @@ public partial class LivresPage : ContentPage
                 return;
             }
 
-            // Vérifier les doublons
+            // Vérifier les doublons sur les champs principaux
             if (db.Livres.Any(l =>
                 l.Titre == livre.Titre &&
                 l.DatePublication.Date == livre.DatePublication.Date &&
@@ -57,7 +60,7 @@ public partial class LivresPage : ContentPage
                 return;
             }
 
-            // Ajouter les catégories
+            // Ajouter les catégories sélectionnées
             foreach (Categorie categorie in ListeCategories.SelectedItems)
             {
                 livre.LivreCategories.Add(new LivreCategorie()
@@ -90,7 +93,7 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Afficher les livres avec les relations
+    // Afficher les livres avec leurs relations, triés par ordre alphabétique du titre
     private void AfficherLivres()
     {
         using var db = new BibliothequeContext();
@@ -101,6 +104,7 @@ public partial class LivresPage : ContentPage
             .Include(l => l.FicheDetail)
             .Include(l => l.LivreCategories)
             .ThenInclude(lc => lc.Categorie)
+            .OrderBy(l => l.Titre)
             .ToList();
     }
 
@@ -119,7 +123,7 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Modifier un livre
+    // Modifier un livre sélectionné et mettre à jour ses relations
     private async void btnModifier_Clicked(object sender, EventArgs e)
     {
         try
@@ -153,7 +157,7 @@ public partial class LivresPage : ContentPage
                         return;
                     }
 
-                    // Vérifier les doublons
+                    // Vérifier les doublons (en excluant le livre en cours de modification)
                     if (db.Livres.Any(l =>
                         l.LivreId != livre.LivreId &&
                         l.Titre == titre &&
@@ -179,7 +183,7 @@ public partial class LivresPage : ContentPage
                     livreDb.AuteurId = auteurId;
                     livreDb.EditeurId = editeurId;
 
-                    // Modifier les catégories
+                    // Synchroniser les catégories associées
                     var categoriesIds = ListeCategories.SelectedItems
                         .OfType<Categorie>()
                         .Select(c => c.CategorieId)
@@ -205,7 +209,7 @@ public partial class LivresPage : ContentPage
                         }
                     }
 
-                    // Modifier la fiche de détails
+                    // Modifier ou créer la fiche de détails
                     if (livreDb.FicheDetail == null)
                     {
                         livreDb.FicheDetail = new FicheDetail();
@@ -242,7 +246,7 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Supprimer un livre
+    // Supprimer un livre après confirmation explicite de l'utilisateur
     private async void btnSupprimer_Clicked(object sender, EventArgs e)
     {
         try
@@ -251,6 +255,16 @@ public partial class LivresPage : ContentPage
 
             if (cvLivres.SelectedItem is Livre livre)
             {
+                // Demander une confirmation avant la suppression définitive
+                bool confirmer = await DisplayAlertAsync(
+                    "Confirmation de suppression",
+                    $"Voulez-vous vraiment supprimer le livre « {livre.Titre} » ?",
+                    "Oui",
+                    "Annuler");
+
+                if (!confirmer)
+                    return;
+
                 var livreDb = db.Livres
                     .Include(l => l.FicheDetail)
                     .Include(l => l.LivreCategories)
@@ -297,7 +311,7 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Sélectionner un livre
+    // Pré-remplir le formulaire lorsqu'un livre est sélectionné dans la liste
     private void cvLivres_SelectionChanged(
         object sender, SelectionChangedEventArgs e)
     {
@@ -342,19 +356,26 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Charger les relations
+    // Charger les listes déroulantes et catégories associées
     private void ChargerRelations()
     {
         using var db = new BibliothequeContext();
 
-        pkAuteur.ItemsSource = db.Auteurs.ToList();
+        pkAuteur.ItemsSource = db.Auteurs
+            .OrderBy(a => a.Nom)
+            .ThenBy(a => a.Prenom)
+            .ToList();
 
-        pkEditeur.ItemsSource = db.Editeurs.ToList();
+        pkEditeur.ItemsSource = db.Editeurs
+            .OrderBy(ed => ed.Nom)
+            .ToList();
 
-        ListeCategories.ItemsSource = db.Categories.ToList();
+        ListeCategories.ItemsSource = db.Categories
+            .OrderBy(c => c.Nom)
+            .ToList();
     }
 
-    // Vider les champs
+    // Réinitialiser tous les champs du formulaire
     private void ViderChamps()
     {
         cvLivres.SelectedItem = null;
@@ -374,7 +395,7 @@ public partial class LivresPage : ContentPage
         txtDescription.Text = "";
     }
 
-    // Afficher les messages d'erreur
+    // Afficher un message d'erreur dans le statut et une alerte
     private async Task AfficherErreur(string message)
     {
         lblStatut.Text = message;
@@ -382,7 +403,7 @@ public partial class LivresPage : ContentPage
         await DisplayAlertAsync("Erreur", message, "OK");
     }
 
-    // Charger les données à l'ouverture
+    // Charger les données à l'ouverture de la page
     protected override async void OnAppearing()
     {
         base.OnAppearing();
