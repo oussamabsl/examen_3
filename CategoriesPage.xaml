@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="examen_3.CategoriesPage"
+             Title="Catégories">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="20"
+          RowSpacing="15">
+
+        <!-- En-tête -->
+
+        <Label Grid.Row="0"
+               Text="Gestion des catégories"
+               Style="{StaticResource TitrePage}"/>
+
+        <!-- Contenu -->
+
+        <Grid Grid.Row="1"
+              RowDefinitions="Auto,*"
+              RowSpacing="15">
+
+            <!-- Formulaire -->
+
+            <VerticalStackLayout Grid.Row="0"
+                                 Spacing="10">
+
+                <Label Text="Nom de la catégorie :"/>
+
+                <Entry x:Name="txtNom"
+                       Placeholder="Entrer le nom de la catégorie"
+                       Style="{StaticResource StyleEntry}"/>
+
+                <!-- Boutons CRUD -->
+
+                <HorizontalStackLayout Spacing="10">
+
+                    <Button x:Name="btnAjouter"
+                            Text="Ajouter"
+                            Clicked="btnAjouter_Clicked"
+                            Style="{StaticResource StyleBouton}"/>
+
+                    <Button x:Name="btnAfficher"
+                            Text="Afficher"
+                            Clicked="btnAfficher_Clicked"
+                            Style="{StaticResource StyleBouton}"/>
+
+                    <Button x:Name="btnModifier"
+                            Text="Modifier"
+                            Clicked="btnModifier_Clicked"
+                            Style="{StaticResource StyleBouton}"/>
+
+                    <Button x:Name="btnSupprimer"
+                            Text="Supprimer"
+                            Clicked="btnSupprimer_Clicked"
+                            Style="{StaticResource StyleBouton}"/>
+
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+            <!-- Tableau des catégories -->
+
+            <CollectionView Grid.Row="1"
+                            x:Name="ListeCategories"
+                            SelectionMode="Single"
+                            SelectionChanged="ListeCategories_SelectionChanged">
+
+                <CollectionView.Header>
+
+                    <Grid ColumnDefinitions="*,*"
+                          Style="{StaticResource StyleEnteteTableau}">
+
+                        <Label Grid.Column="0"
+                               Text="ID"
+                               Style="{StaticResource StyleColonne}"/>
+
+                        <Label Grid.Column="1"
+                               Text="Nom"
+                               Style="{StaticResource StyleColonne}"/>
+
+                    </Grid>
+
+                </CollectionView.Header>
+
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate>
+
+                        <Grid ColumnDefinitions="*,*"
+                              Padding="10">
+
+                            <Label Grid.Column="0"
+                                   Text="{Binding CategorieId}"/>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding Nom}"/>
+
+                        </Grid>
+
+                    </DataTemplate>
+
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+        </Grid>
+
+        <!-- Barre d'état -->
+
+        <Label Grid.Row="2"
+               x:Name="lblStatut"
+               Text="Statut : Prêt"
+               Style="{StaticResource StyleStatut}"/>
+
+    </Grid>
+
+</ContentPage>

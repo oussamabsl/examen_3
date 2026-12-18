@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="examen_3.LivresPage"
+             Title="Livres">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="20"
+          RowSpacing="15">
+
+        <!-- En-tête -->
+
+        <Label Grid.Row="0"
+               Text="Gestion des livres"
+               Style="{StaticResource TitrePage}"/>
+
+        <!-- Contenu -->
+
+        <Grid Grid.Row="1"
+              RowDefinitions="Auto,*"
+              RowSpacing="15">
+
+            <!-- Formulaire -->
+
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,*"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  ColumnSpacing="20"
+                  RowSpacing="10">
+
+                <!-- Titre -->
+
+                <Label Grid.Row="0"
+                       Grid.Column="0"
+                       Text="Titre du livre :"/>
+
+                <Entry Grid.Row="1"
+                       Grid.Column="0"
+                       x:Name="txtTitre"
+                       Placeholder="Entrer le titre"
+                       Style="{StaticResource StyleEntry}"/>
+
+                <!-- Date de publication -->
+
+                <Label Grid.Row="0"
+                       Grid.Column="1"
+                       Text="Date de publication :"/>
+
+                <DatePicker Grid.Row="1"
+                            Grid.Column="1"
+                            x:Name="dpPublication"
+                            Format="dd/MM/yyyy"/>
+
+                <!-- Auteur -->
+
+                <Label Grid.Row="2"
+                       Grid.Column="0"
+                       Text="Auteur :"/>
+
+                <Picker Grid.Row="3"
+                        Grid.Column="0"
+                        x:Name="pkAuteur"
+                        Title="Choisir un auteur"
+                        ItemDisplayBinding="{Binding Nom}"/>
+
+                <!-- Éditeur -->
+
+                <Label Grid.Row="2"
+                       Grid.Column="1"
+                       Text="Éditeur :"/>
+
+                <Picker Grid.Row="3"
+                        Grid.Column="1"
+                        x:Name="pkEditeur"
+                        Title="Choisir un éditeur"
+                        ItemDisplayBinding="{Binding Nom}"/>
+
+                <!-- Catégories -->
+
+                <VerticalStackLayout Grid.Row="4"
+                                     Grid.ColumnSpan="2"
+                                     Spacing="5">
+
+                    <Label Text="Catégories :"/>
+
+                    <CollectionView x:Name="ListeCategories"
+                                    SelectionMode="Multiple"
+                                    HeightRequest="80">
+
+                        <CollectionView.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <Label Text="{Binding Nom}"
+                                       Padding="10"/>
+
+                            </DataTemplate>
+
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </VerticalStackLayout>
+
+                <!-- Nombre de pages -->
+
+                <VerticalStackLayout Grid.Row="5"
+                                     Grid.Column="0"
+                                     Spacing="5">
+
+                    <Label Text="Nombre de pages :"/>
+
+                    <Entry x:Name="txtNombrePages"
+                           Keyboard="Numeric"
+                           Placeholder="Entrer le nombre de pages"
+                           Style="{StaticResource StyleEntry}"/>
+
+                </VerticalStackLayout>
+
+                <!-- Description -->
+
+                <VerticalStackLayout Grid.Row="5"
+                                     Grid.Column="1"
+                                     Spacing="5">
+
+                    <Label Text="Description :"/>
+
+                    <Editor x:Name="txtDescription"
+                            Placeholder="Description du livre"
+                            HeightRequest="60"/>
+
+                </VerticalStackLayout>
+
+                <!-- Boutons CRUD -->
+
+                <HorizontalStackLayout Grid.Row="6"
+                                       Grid.ColumnSpan="2"
+                                       Spacing="10">
+
+                    <Button x:Name="btnAjouter"
+                            Text="Ajouter"
+                            Style="{StaticResource StyleBouton}"
+                            Clicked="btnAjouter_Clicked"/>
+
+                    <Button x:Name="btnAfficher"
+                            Text="Afficher"
+                            Style="{StaticResource StyleBouton}"
+                            Clicked="btnAfficher_Clicked"/>
+
+                    <Button x:Name="btnModifier"
+                            Text="Modifier"
+                            Style="{StaticResource StyleBouton}"
+                            Clicked="btnModifier_Clicked"/>
+
+                    <Button x:Name="btnSupprimer"
+                            Text="Supprimer"
+                            Style="{StaticResource StyleBouton}"
+                            Clicked="btnSupprimer_Clicked"/>
+
+                </HorizontalStackLayout>
+
+            </Grid>
+
+            <!-- Tableau des livres -->
+
+            <CollectionView Grid.Row="1"
+                            x:Name="cvLivres"
+                            SelectionMode="Single"
+                            SelectionChanged="cvLivres_SelectionChanged">
+
+                <!-- En-tête du tableau -->
+
+                <CollectionView.Header>
+
+                    <Grid ColumnDefinitions="*,*,*,*,*"
+                          Style="{StaticResource StyleEnteteTableau}">
+
+                        <Label Grid.Column="0"
+                               Text="ID"
+                               Style="{StaticResource StyleColonne}"/>
+
+                        <Label Grid.Column="1"
+                               Text="Titre"
+                               Style="{StaticResource StyleColonne}"/>
+
+                        <Label Grid.Column="2"
+                               Text="Date de publication"
+                               Style="{StaticResource StyleColonne}"/>
+
+                        <Label Grid.Column="3"
+                               Text="Auteur"
+                               Style="{StaticResource StyleColonne}"/>
+
+                        <Label Grid.Column="4"
+                               Text="Éditeur"
+                               Style="{StaticResource StyleColonne}"/>
+
+                    </Grid>
+
+                </CollectionView.Header>
+
+                <!-- Affichage des données -->
+
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*"
+                              Padding="10">
+
+                            <Label Grid.Column="0"
+                                   Text="{Binding LivreId}"/>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding Titre}"/>
+
+                            <Label Grid.Column="2"
+                                   Text="{Binding DatePublication, StringFormat='{0:dd/MM/yyyy}'}"/>
+
+                            <Label Grid.Column="3"
+                                   Text="{Binding Auteur.Nom}"/>
+
+                            <Label Grid.Column="4"
+                                   Text="{Binding Editeur.Nom}"/>
+
+                        </Grid>
+
+                    </DataTemplate>
+
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+        </Grid>
+
+        <!-- Barre d'état -->
+
+        <Label Grid.Row="2"
+               x:Name="lblStatut"
+               Text="Statut : Prêt"
+               Style="{StaticResource StyleStatut}"/>
+
+    </Grid>
+
+</ContentPage>
