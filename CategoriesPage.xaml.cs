@@ -53,7 +53,11 @@ public partial class CategoriesPage : ContentPage
         }
     }
 
-    // Afficher les catégories
+    /// <summary>
+/// Récupère les catégories depuis la base de données,
+/// affiche la liste et actualise le message de statut.
+/// En cas d'erreur, affiche un message à l'utilisateur.
+/// </summary>
     private async void btnAfficher_Clicked(object sender, EventArgs e)
     {
         try
