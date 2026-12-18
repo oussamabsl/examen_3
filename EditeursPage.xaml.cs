@@ -38,7 +38,10 @@ public partial class EditeursPage : ContentPage
             db.Editeurs.Add(editeur);
             db.SaveChanges();
 
-            ListeEditeurs.ItemsSource = db.Editeurs.ToList();
+            // Trier les éditeurs par ordre alphabétique
+            ListeEditeurs.ItemsSource = db.Editeurs
+                .OrderBy(ed => ed.Nom)
+                .ToList();
 
             txtNom.Text = "";
 
@@ -146,6 +149,19 @@ public partial class EditeursPage : ContentPage
 
                 if (editeurDb != null)
                 {
+                    // Demander une confirmation avant la suppression
+                    bool confirmation = await DisplayAlertAsync(
+                        "Confirmation",
+                        "Voulez-vous vraiment supprimer cet éditeur ?",
+                        "Oui",
+                        "Non");
+
+                    if (!confirmation)
+                    {
+                        lblStatut.Text = "Suppression annulée.";
+                        return;
+                    }
+
                     db.Editeurs.Remove(editeurDb);
                     db.SaveChanges();
 
