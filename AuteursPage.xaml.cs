@@ -185,6 +185,7 @@ public partial class AuteursPage : ContentPage
     }
 
     // Supprimer un auteur
+    
     private async void btnSupprimer_Clicked(object sender, EventArgs e)
     {
         try
@@ -197,6 +198,19 @@ public partial class AuteursPage : ContentPage
 
                 if (auteurDb != null)
                 {
+                    // Confirmer la suppression
+                    bool confirmation = await DisplayAlertAsync(
+                        "Confirmation",
+                        "Voulez-vous vraiment supprimer cet auteur ?",
+                        "Oui",
+                        "Non");
+
+                    if (!confirmation)
+                    {
+                        lblStatut.Text = "Suppression annulée.";
+                        return;
+                    }
+
                     db.Auteurs.Remove(auteurDb);
                     db.SaveChanges();
 
