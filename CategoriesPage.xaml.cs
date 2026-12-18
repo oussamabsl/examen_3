@@ -134,50 +134,63 @@ public partial class CategoriesPage : ContentPage
     }
 
     // Supprimer une catégorie
-    private async void btnSupprimer_Clicked(object sender, EventArgs e)
+ private async void btnSupprimer_Clicked(object sender, EventArgs e)
+{
+    try
     {
-        try
+        using var db = new BibliothequeContext();
+
+        if (ListeCategories.SelectedItem is Categorie categorie)
         {
-            using var db = new BibliothequeContext();
+            var categorieDb = db.Categories.Find(categorie.CategorieId);
 
-            if (ListeCategories.SelectedItem is Categorie categorie)
+            if (categorieDb != null)
             {
-                var categorieDb = db.Categories.Find(
-                    categorie.CategorieId);
+                // Demander une confirmation avant la suppression
+                bool confirmation = await DisplayAlertAsync(
+                    "Confirmation",
+                    "Voulez-vous vraiment supprimer cette catégorie ?",
+                    "Oui",
+                    "Non");
 
-                if (categorieDb != null)
+                if (!confirmation)
                 {
-                    db.Categories.Remove(categorieDb);
-                    db.SaveChanges();
-
-                    ListeCategories.ItemsSource =
-                        db.Categories.ToList();
-
-                    txtNom.Text = "";
-
-                    lblStatut.Text =
-                        "Catégorie supprimée avec succès.";
-
-                    await DisplayAlertAsync("Succès",
-                        "Catégorie supprimée avec succès.", "OK");
+                    lblStatut.Text = "Suppression annulée.";
+                    return;
                 }
-                else
-                {
-                    await AfficherErreur("Catégorie introuvable.");
-                }
+
+                db.Categories.Remove(categorieDb);
+                db.SaveChanges();
+
+                ListeCategories.ItemsSource = db.Categories.ToList();
+
+                txtNom.Text = "";
+
+                lblStatut.Text = "Catégorie supprimée avec succès.";
+
+                await DisplayAlertAsync("Succès",
+                    "Catégorie supprimée avec succès.", "OK");
             }
             else
             {
-                await AfficherErreur(
-                    "Sélectionnez une catégorie.");
+                await DisplayAlertAsync("Erreur",
+                    "Catégorie introuvable.", "OK");
             }
         }
-        catch (Exception ex)
+        else
         {
-            await AfficherErreur(ex.GetBaseException().Message);
+            await DisplayAlertAsync("Erreur",
+                "Sélectionnez une catégorie.", "OK");
         }
     }
+    catch (Exception ex)
+    {
+        lblStatut.Text = ex.GetBaseException().Message;
 
+        await DisplayAlertAsync("Erreur",
+            ex.GetBaseException().Message, "OK");
+    }
+}
     // Sélectionner une catégorie
     private void ListeCategories_SelectionChanged(
         object sender, SelectionChangedEventArgs e)
