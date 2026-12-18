@@ -38,7 +38,10 @@ public partial class EditeursPage : ContentPage
             db.Editeurs.Add(editeur);
             db.SaveChanges();
 
-            ListeEditeurs.ItemsSource = db.Editeurs.ToList();
+            // Trier les éditeurs par ordre alphabétique
+            ListeEditeurs.ItemsSource = db.Editeurs
+                .OrderBy(ed => ed.Nom)
+                .ToList();
 
             txtNom.Text = "";
 
