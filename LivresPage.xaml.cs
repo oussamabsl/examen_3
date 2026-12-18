@@ -94,11 +94,12 @@ public partial class LivresPage : ContentPage
     }
 
     // Afficher les livres avec leurs relations, triés par ordre alphabétique du titre
+    // et mettre à jour le compteur dans la barre de statut
     private void AfficherLivres()
     {
         using var db = new BibliothequeContext();
 
-        cvLivres.ItemsSource = db.Livres
+        var livres = db.Livres
             .Include(l => l.Auteur)
             .Include(l => l.Editeur)
             .Include(l => l.FicheDetail)
@@ -106,16 +107,21 @@ public partial class LivresPage : ContentPage
             .ThenInclude(lc => lc.Categorie)
             .OrderBy(l => l.Titre)
             .ToList();
+
+        cvLivres.ItemsSource = livres;
+
+        // Afficher le nombre total de livres trouvés
+        lblStatut.Text = livres.Count == 0
+            ? "Aucun livre enregistré."
+            : $"{livres.Count} livre(s) affiché(s) (trié par titre).";
     }
 
-    // Bouton Afficher
+    // Bouton Afficher : recharge la liste des livres depuis la base de données
     private async void btnAfficher_Clicked(object sender, EventArgs e)
     {
         try
         {
             AfficherLivres();
-
-            lblStatut.Text = "Liste des livres affichée.";
         }
         catch (Exception ex)
         {
@@ -356,7 +362,7 @@ public partial class LivresPage : ContentPage
         }
     }
 
-    // Charger les listes déroulantes et catégories associées
+    // Charger les listes déroulantes et catégories associées, triées alphabétiquement
     private void ChargerRelations()
     {
         using var db = new BibliothequeContext();
