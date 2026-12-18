@@ -214,7 +214,11 @@ public partial class AuteursPage : ContentPage
                     db.Auteurs.Remove(auteurDb);
                     db.SaveChanges();
 
-                    ListeAuteurs.ItemsSource = db.Auteurs.ToList();
+                    // Trier les auteurs par nom et prénom
+                    ListeAuteurs.ItemsSource = db.Auteurs
+                        .OrderBy(a => a.Nom)
+                        .ThenBy(a => a.Prenom)
+                        .ToList();
 
                     txtNom.Text = "";
                     txtPrenom.Text = "";
