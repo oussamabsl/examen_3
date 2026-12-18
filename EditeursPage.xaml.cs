@@ -146,6 +146,19 @@ public partial class EditeursPage : ContentPage
 
                 if (editeurDb != null)
                 {
+                    // Demander une confirmation avant la suppression
+                    bool confirmation = await DisplayAlertAsync(
+                        "Confirmation",
+                        "Voulez-vous vraiment supprimer cet éditeur ?",
+                        "Oui",
+                        "Non");
+
+                    if (!confirmation)
+                    {
+                        lblStatut.Text = "Suppression annulée.";
+                        return;
+                    }
+
                     db.Editeurs.Remove(editeurDb);
                     db.SaveChanges();
 
