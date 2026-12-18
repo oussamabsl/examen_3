@@ -23,12 +23,27 @@ namespace examen_3
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            // Configuration de la journalisation pour le suivi en développement
+            ConfigurerJournalisation(builder);
+
+            var app = builder.Build();
+
+#if DEBUG
+            System.Diagnostics.Debug.WriteLine("Application Gestion de bibliothèque démarrée avec succès.");
+#endif
+
+            return app;
+        }
+
+        /// <summary>
+        /// Configure les fournisseurs de journalisation selon l'environnement d'exécution.
+        /// </summary>
+        private static void ConfigurerJournalisation(MauiAppBuilder builder)
+        {
 #if DEBUG
             // Activation des journaux de débogage uniquement en mode DEBUG
             builder.Logging.AddDebug();
 #endif
-
-            return builder.Build();
         }
     }
 }
